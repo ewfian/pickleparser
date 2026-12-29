@@ -156,3 +156,23 @@ export function readUint64WithBigInt(data: Uint8Array | Int8Array | Uint8Clamped
     }
     return number;
 }
+
+/**
+ * Decode a little-endian two's-complement integer, as written by pickle's
+ * LONG1 and LONG4 opcodes. Returns a number when the value is a safe integer
+ * and a bigint otherwise.
+ */
+export function readSignedLong(data: Uint8Array | Int8Array | Uint8ClampedArray): number | bigint {
+    let value = 0n;
+    for (let i = data.length - 1; i >= 0; i--) {
+        value = (value << 8n) | BigInt(data[i] as number);
+    }
+    if (data.length > 0 && ((data[data.length - 1] as number) & 0x80) !== 0) {
+        value -= 1n << BigInt(8 * data.length);
+    }
+    // LONG1 payloads of up to 8 bytes keep the historical number result.
+    if (data.length <= 8 || (value >= BigInt(Number.MIN_SAFE_INTEGER) && value <= BigInt(Number.MAX_SAFE_INTEGER))) {
+        return Number(value);
+    }
+    return value;
+}
