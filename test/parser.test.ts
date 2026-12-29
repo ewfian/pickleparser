@@ -403,7 +403,7 @@ describe('Parser', () => {
             const result = new Parser().parse<bigint>(
                 pkl(OP.LONG4, ...u32le(8), 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, OP.STOP),
             );
-            expect(result.toString()).toEqual('18446744073709551615');
+            expect(result.toString()).toEqual('-1');
         });
 
         it('BINFLOAT (8-byte BE float)', () => {

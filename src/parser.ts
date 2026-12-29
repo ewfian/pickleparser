@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { OP } from './opcode';
-import { IReader, BufferReader, readUint64, readUint64WithBigInt } from './reader';
+import { IReader, BufferReader, readSignedLong } from './reader';
 import { ISetProvider, SetProviderFactory } from './setProvider';
 import { IDictionaryProvider, DictionaryProviderFactory } from './dictionaryProvider';
 import { createPObject } from './PObject';
@@ -194,15 +194,15 @@ export class Parser {
                 case OP.LONG1: {
                     const length = reader.byte();
                     const data = reader.bytes(length);
-                    const number = readUint64(data);
+                    const number = readSignedLong(data);
                     stack.push(number);
                     break;
                 }
                 case OP.LONG4: {
                     const length = reader.uint32();
                     const data = reader.bytes(length);
-                    const number = readUint64WithBigInt(data);
-                    stack.push(number);
+                    const number = readSignedLong(data);
+                    stack.push(typeof number === 'bigint' ? number : BigInt(number));
                     break;
                 }
                 case OP.BINFLOAT:
